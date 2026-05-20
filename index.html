@@ -308,7 +308,7 @@
                     <div>
                         <div class="feedback" id="feedback"></div>
                         <div class="controls">
-                            <button class="nav-btn" id="prev-btn" onclick="prevCard()" disabled>Previous</button>
+                            <button class="nav-btn" id="prev-btn" onclick="prevCard()">Previous</button>
                             <button class="nav-btn" id="next-btn" onclick="nextCard()">Next</button>
                         </div>
                     </div>
@@ -481,7 +481,7 @@
                 correct: 3
             },
             {
-                q: "From a sociological and functional perspective, what are the three basic pillars that a well-constructed narrative aims to achieve?",
+                q: "What are the three basic pillars that a well-constructed narrative aims to achieve?",
                 a: [
                     "Motivate, excite, and intrigue",
                     "Entertain, exert influence, and educate",
@@ -621,7 +621,7 @@
                 correct: 3
             },
             {
-                q: "Which building block of the Business Model Canvas captures the specific delivery networks, distribution pathways, and touchpoints through which an enterprise communicates with its intended market to deliver value?",
+                q: "Which building block of the Business Model Canvas captures all of the touchpoints through which an enterprise communicates with its intended market to deliver value?",
                 a: ["Customer Segments", "Value Propositions", "Channels", "Customer Relationships"],
                 correct: 3
             },
@@ -799,7 +799,13 @@
 
         function jumpToCard(index) {
             currentIndex = index;
+            updateUrl();
             loadCard();
+        }
+
+        function updateUrl() {
+            const newUrl = `${window.location.pathname}?q=${currentIndex + 1}`;
+            window.history.replaceState({}, '', newUrl);
         }
 
         function showFeedback(status) {
@@ -823,6 +829,7 @@
 
             if (currentIndex < questions.length - 1) {
                 currentIndex++;
+                updateUrl();
                 saveProgress();
                 loadCard();
             } else {
@@ -833,6 +840,7 @@
         function prevCard() {
             if (currentIndex > 0) {
                 currentIndex--;
+                updateUrl();
                 loadCard();
             }
         }
@@ -862,10 +870,25 @@
             loadCard();
         }
 
+        function getUrlParameter(param) {
+            const urlParams = new URLSearchParams(window.location.search);
+            return urlParams.get(param);
+        }
+
         window.onload = function() {
             localStorage.removeItem('gameProgress');
             localStorage.removeItem('currentIndex');
             localStorage.removeItem('score');
+            
+            // Check for question number in URL (e.g., ?q=5 for question 5)
+            const qParam = getUrlParameter('q');
+            if (qParam) {
+                const questionNum = parseInt(qParam) - 1; // Convert to 0-based index
+                if (questionNum >= 0 && questionNum < questions.length) {
+                    currentIndex = questionNum;
+                }
+            }
+            
             loadCard();
         };
     </script>
