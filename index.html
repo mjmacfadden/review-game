@@ -804,10 +804,10 @@
 
         function showFeedback(status) {
             if(status === true) {
-                feedbackEl.innerText = "Correct Assertion!";
+                feedbackEl.innerText = "Correct";
                 feedbackEl.className = "feedback correct";
             } else if (status === false) {
-                feedbackEl.innerText = "Incorrect Alignment";
+                feedbackEl.innerText = "Incorrect";
                 feedbackEl.className = "feedback incorrect";
             } else if (status === "skipped") {
                 feedbackEl.innerText = "Skipped / Unanswered";
