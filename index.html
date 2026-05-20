@@ -1,0 +1,873 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Business Incubator Final Exam Review Game</title>
+    <style>
+        :root {
+            --primary: #2b6cb0;
+            --primary-dark: #1a365d;
+            --secondary: #edf2f7;
+            --text: #2d3748;
+            --success: #38a169;
+            --error: #e53e3e;
+            --warning: #dd6b20;
+            --card-bg: #ffffff;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #f7fafc;
+            color: var(--text);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 25px;
+            width: 100%;
+            max-width: 960px;
+        }
+
+        header h1 {
+            color: var(--primary-dark);
+            font-size: 1.8rem;
+            margin-bottom: 8px;
+        }
+
+        .main-layout {
+            display: flex;
+            gap: 20px;
+            width: 100%;
+            max-width: 960px;
+            align-items: flex-start;
+        }
+
+        @media (max-width: 768px) {
+            .main-layout {
+                flex-direction: column;
+            }
+        }
+
+        .left-column {
+            flex: 2;
+            width: 100%;
+        }
+
+        .right-column {
+            flex: 1;
+            width: 100%;
+            background: var(--card-bg);
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+            border: 1px solid #e2e8f0;
+            padding: 20px;
+            max-height: 520px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .right-column h3 {
+            color: var(--primary-dark);
+            margin-bottom: 12px;
+            font-size: 1.1rem;
+            border-bottom: 2px solid var(--secondary);
+            padding-bottom: 8px;
+        }
+
+        .skipped-list {
+            overflow-y: auto;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            padding-right: 4px;
+        }
+
+        .skipped-item {
+            background-color: #fffaf0;
+            border: 1px solid #feebc8;
+            color: #c05621;
+            padding: 10px;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-align: left;
+        }
+
+        .skipped-item:hover {
+            background-color: #feebc8;
+            border-color: #fbd38d;
+        }
+
+        .no-skipped {
+            color: #a0aec0;
+            font-size: 0.9rem;
+            font-style: italic;
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-between;
+            background: var(--secondary);
+            padding: 12px 20px;
+            border-radius: 8px;
+            font-weight: 600;
+            margin-bottom: 20px;
+        }
+
+        .progress-bar-container {
+            width: 100%;
+            background-color: #e2e8f0;
+            height: 8px;
+            border-radius: 4px;
+            margin-bottom: 25px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background-color: var(--primary);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .game-container {
+            width: 100%;
+            perspective: 1000px;
+        }
+
+        .flashcard {
+            width: 100%;
+            min-height: 420px;
+            background: var(--card-bg);
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+            padding: 30px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: transform 0.3s, box-shadow 0.3s;
+            border: 1px solid #e2e8f0;
+        }
+
+        .question-text {
+            font-size: 1.15rem;
+            font-weight: 600;
+            line-height: 1.6;
+            margin-bottom: 20px;
+            color: #1a202c;
+            white-space: pre-line;
+        }
+
+        .options-container {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .option-btn {
+            background-color: #f8fafc;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 14px 18px;
+            text-align: left;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            color: var(--text);
+            font-weight: 500;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            background-color: #edf2f7;
+            border-color: #cbd5e1;
+        }
+
+        .option-btn.correct {
+            background-color: #c6f6d5 !important;
+            border-color: var(--success) !important;
+            color: #22543d !important;
+        }
+
+        .option-btn.incorrect {
+            background-color: #fed7d7 !important;
+            border-color: var(--error) !important;
+            color: #742a2a !important;
+        }
+
+        .feedback {
+            font-weight: 700;
+            font-size: 1.1rem;
+            margin-bottom: 15px;
+            text-align: center;
+            min-height: 26px;
+        }
+        .feedback.correct { color: var(--success); }
+        .feedback.incorrect { color: var(--error); }
+        .feedback.skipped { color: var(--warning); }
+
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .nav-btn {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+            flex: 1;
+            text-align: center;
+        }
+
+        .nav-btn:hover:not(:disabled) {
+            background-color: var(--primary-dark);
+        }
+
+        .nav-btn:disabled {
+            background-color: #cbd5e1;
+            color: #8a99ad;
+            border: none;
+            cursor: not-allowed;
+        }
+
+        .results-screen {
+            display: none;
+            text-align: center;
+            background: white;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+            width: 100%;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .results-screen h2 {
+            color: var(--primary-dark);
+            margin-bottom: 15px;
+        }
+
+        .score-display {
+            font-size: 3.5rem;
+            font-weight: 800;
+            color: var(--primary);
+            margin: 20px 0;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Business Incubator: Comprehensive Review</h1>
+        <p>Conceptual Practice Framework (50 Dynamic Scenarios)</p>
+    </header>
+
+    <div id="game-wrapper" class="main-layout">
+        <div class="left-column">
+            <div class="stats">
+                <span id="card-index">Card: 1 / 50</span>
+                <span id="score">Score: 0</span>
+            </div>
+
+            <div class="progress-bar-container">
+                <div class="progress-bar" id="progress"></div>
+            </div>
+
+            <div class="game-container">
+                <div class="flashcard">
+                    <div>
+                        <div class="question-text" id="question">Loading dynamic scenario matrix...</div>
+                        <div class="options-container" id="options"></div>
+                    </div>
+                    
+                    <div>
+                        <div class="feedback" id="feedback"></div>
+                        <div class="controls">
+                            <button class="nav-btn" id="prev-btn" onclick="prevCard()" disabled>Previous</button>
+                            <button class="nav-btn" id="next-btn" onclick="nextCard()">Next</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="right-column">
+            <h3>Skipped/Incomplete Cards</h3>
+            <div class="skipped-list" id="skipped-container">
+                <div class="no-skipped">No current skipped cards.</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="results-screen" id="results">
+        <h2>Review Performance Captured</h2>
+        <p>You have systematically evaluated every concept variation required for the incubator validation framework.</p>
+        <div class="score-display" id="final-score">0%</div>
+        <p id="results-summary"></p>
+        <button class="nav-btn" style="margin-top: 25px; flex: initial;" onclick="resetGame()">Restart Assessment</button>
+    </div>
+
+    <script>
+        const questions = [
+            {
+                q: "Which of the following is an accurate example of a Concierge MVP designed to validate a mobile application concept that sends immediate alerts to city residents when their neighborhood recycling bin is full so they can avoid wasting a trip?",
+                a: [
+                    "Gathering the contact information, addresses, and schedules of a small pilot group of residents. Personally checking their local bins every hour in a truck, and manually texting each resident when a bin fills up.",
+                    "Paying a development agency $5,000 to construct a high-fidelity digital prototype of the app to present to users for feedback.",
+                    "Designing a pitch deck to present the concept to town hall members and asking for their emails.",
+                    "Distributing a digital survey asking residents how often they find their neighborhood recycling bins completely packed."
+                ],
+                correct: 0
+            },
+            {
+                q: "When planning and structuring an MVP to test a newly formed startup hypothesis, which of the following approaches is NOT recommended?",
+                a: [
+                    "We should estimate how many dollars we will need to create our MVP.",
+                    "We should determine what data we will be collecting to measure success.",
+                    "We should build a professionally manufactured product at scale.",
+                    "We should start testing the riskiest assumption in our business model canvas first."
+                ],
+                correct: 2
+            },
+            {
+                q: "Select the MVP \"Type\" that best fits the description below.\n\nAn interactive media file or short clip that maps out the primary value propositions and mechanics of a software platform, designed to be placed directly on an introductory web page.",
+                a: ["Landing Page", "Wizard of Oz MVP", "Crowdfunding", "Concierge MVP", "Explainer Video", "Piecemeal MVP", "Single Feature MVP"],
+                correct: 4
+            },
+            {
+                q: "Select the MVP \"Type\" that best fits the description below.\n\nA standalone, basic web link containing a clear call-to-action (like an email submission form) used specifically to quantify consumer interest and evaluate customer conversion rates using backend tracking software.",
+                a: ["Explainer Video", "Single Feature MVP", "Landing Page", "Wizard of Oz MVP", "Crowdfunding", "Concierge MVP", "Piecemeal MVP"],
+                correct: 2
+            },
+            {
+                q: "Select the MVP \"Type\" that best fits the description below.\n\nConstructing a front-end system that looks like an automated, fully functional platform to the end-user, while the founders manually execute all backend operations behind the scenes to avoid building code prematurely.",
+                a: ["Explainer Video", "Landing Page", "Wizard of Oz MVP", "Concierge MVP", "Piecemeal MVP", "Crowdfunding", "Single Feature MVP"],
+                correct: 2
+            },
+            {
+                q: "If you want to construct a powerful, attention-grabbing opening (\"hook\") for a formal business presentation or pitch, you should:",
+                a: [
+                    "Read word for word from your slide deck",
+                    "Speak quietly, so the audience has to lean in",
+                    "Tell a compelling and/or relatable story",
+                    "Scream as loud as you can, so the audience knows you're passionate"
+                ],
+                correct: 2
+            },
+            {
+                q: "What is the standard entrepreneurial term for the quantifiable variables, ratios, and data points gathered post-MVP launch to evaluate the growth and trajectory of a business concept?",
+                a: ["Solution interview reactions", "Problem interview reactions", "Minimum Viable Product", "Key metrics"],
+                correct: 3
+            },
+            {
+                q: "Which segment of the market trajectory is typically the most eager and willing to purchase an imperfect, early-stage Minimum Viable Product?",
+                a: ["Average Consumers", "Males, aged 12-18", "Early adopters", "Trend setters"],
+                correct: 2
+            },
+            {
+                q: "True or False: Creating an official storefront website or social media hub is highly valuable because its main objective is to establish brand visibility and reach.",
+                a: ["True", "False"],
+                correct: 0
+            },
+            {
+                q: "When pitching a startup concept to potential investors for seed capital to fund an MVP validation test, which parameters must be articulated in the presentation?",
+                a: [
+                    "What is the problem you are trying to solve?",
+                    "Who is your solution for?",
+                    "What does your solution look like or how does it work?",
+                    "What is the value/benefit your solution brings?",
+                    "All of the above"
+                ],
+                correct: 4
+            },
+            {
+                q: "Which of the following forms of intellectual property best describes the scenario below:\n\nAlex has engineered a highly unique chemical compound for an industrial paint remover. He knows competitors could not easily reverse-engineer it, and he wants to shield this information from the market indefinitely without filing public documents.",
+                a: ["Trade Secret", "Copyright", "Design Patent", "Utility Patent", "Trademark"],
+                correct: 0
+            },
+            {
+                q: "Which of the following forms of intellectual property best describes the scenario below:\n\nSarah has drafted thousands of lines of highly original backend source code for an automated inventory tracking algorithm and wants to protect her expression.",
+                a: ["Trade Secret", "Copyright", "Design Patent", "Utility Patent", "Trademark"],
+                correct: 1
+            },
+            {
+                q: "Which of the following forms of intellectual property best describes the scenario below:\n\nA graphic design startup has developed a highly stylized, proprietary emblem that consumers will immediately associate with their premium brand identity.",
+                a: ["Trade Secret", "Copyright", "Design Patent", "Utility Patent", "Trademark"],
+                correct: 4
+            },
+            {
+                q: "Which of the following forms of intellectual property best describes the scenario below:\n\nChloe is a professional wildlife documentarian who posts high-definition landscape photography on her online portfolio but wants to ensure competitors do not illegally download and republish her images.",
+                a: ["Trade Secret", "Copyright", "Design Patent", "Utility Patent", "Trademark"],
+                correct: 1
+            },
+            {
+                q: "Which of the following forms of intellectual property best describes the scenario below:\n\nMarcus invented a mechanical gear assembly system that allows bicycle chains to shift smoothly without using traditional internal derailleurs. He wants exclusive rights to manufacture this machine.",
+                a: ["Trade Secret", "Copyright", "Design Patent", "Utility Patent", "Trademark"],
+                correct: 3
+            },
+            {
+                q: "Which of the following actions constitutes an illegal infringement on another party's intellectual property assets?",
+                a: [
+                    "Using a photograph on your website that you captured",
+                    "Writing an original composition for your website's \"About\" page",
+                    "Using an edited version of an image on your company's instagram feed that is licensed under the Creative Commons",
+                    "Using an image on your website or social media that you found via Google image search"
+                ],
+                correct: 3
+            },
+            {
+                q: "Once a commercial product or invention has been publicly sold on the open market, what is the hard deadline by which an entrepreneur must file for a US patent before losing eligibility?",
+                a: ["3 months", "6 months", "1 year", "3 years"],
+                correct: 2
+            },
+            {
+                q: "True or False: The multi-billion dollar tech company \"Orange\" is legally eligible for trademark registration because, within the consumer electronics market, the name of a citrus fruit is arbitrary rather than descriptive or generic.",
+                a: ["True", "False"],
+                correct: 0
+            },
+            {
+                q: "Why can relying exclusively on a trade secret sometimes fail to provide long-term protection for a business's innovations?",
+                a: [
+                    "A trade secret is literally a secret. If it's found out, there's no legal reason another company can't do the same thing",
+                    "There are no time limits on trade secrets. They can, in theory, last forever.",
+                    "A trade secret offers the greatest form of legal protection",
+                    "Trade secrets must revealed when the individual that created the secret passes away"
+                ],
+                correct: 0
+            },
+            {
+                q: "Which of the following core requirements must be present to form a legally binding commercial contract between two parties in business law?",
+                a: [
+                    "A formal handshake captured on video, a written document, and a notary stamp",
+                    "An explicit offer, an unequivocal acceptance, and mutual consideration (an exchange of value)",
+                    "A signed non-disclosure agreement and a verbal statement of intent",
+                    "A minimum of three independent corporate witnesses and a processing fee paid to the state"
+                ],
+                correct: 1
+            },
+            {
+                q: "What are the primary overarching business motives behind using compelling narratives and storytelling structures in commerce?",
+                a: [
+                    "Motivate and excite your team/business",
+                    "Convince investors to support your business",
+                    "Convince/influence people to become customers",
+                    "All of the above could be considered goals of effective storytelling"
+                ],
+                correct: 3
+            },
+            {
+                q: "From a sociological and functional perspective, what are the three basic pillars that a well-constructed narrative aims to achieve?",
+                a: [
+                    "Motivate, excite, and intrigue",
+                    "Entertain, exert influence, and educate",
+                    "Teach, learn, and grow",
+                    "Communicate, inspire, and connect"
+                ],
+                correct: 3
+            },
+            {
+                q: "Why do emerging, hyper-modern advertising mediums (such as novel interactive filters on emerging AR social media apps) represent highly strategic channels for small startup marketing budgets?",
+                a: [
+                    "They're overvalued so you get very little for the money that you spend",
+                    "They're so new that the mass market doesn't understand their value which allows your advertising budget to stretch further than more established channels like television and radio",
+                    "They're actually never worthy of your consideration",
+                    "Snapchat is popular with parents of teens who spend lots of money, so it's great exposure"
+                ],
+                correct: 1
+            },
+            {
+                q: "Which of the following channels is a direct example of zero-cost, organic marketing?",
+                a: ["Print advertising", "Banner ads on Facebook", "Banner Retargeting", "Word of mouth"],
+                correct: 3
+            },
+            {
+                q: "True or False: When designing, prioritizing, and executing an outreach strategy, it is essential to align your chosen promotional tactics with the specific habits of your target buyer persona.",
+                a: ["True", "False"],
+                correct: 0
+            },
+            {
+                q: "What is a foundational rule of thumb that an effective B2B or B2C sales representative must practice during discovery meetings with a potential client?",
+                a: ["Trick them into buying", "Be knowledgeable of the day's events", "Speak more intelligently than they customer", "Listen to what the customer is saying"],
+                correct: 3
+            },
+            {
+                q: "Following the structured \"Robinson\" architecture outlined in classical sales lessons, what is the immediate strategic step a founder must take immediately after formally delivering the closing pitch or ask?",
+                a: [
+                    "Demonstrate the features of your product or service in a clear and concise manner",
+                    "Initiate contact",
+                    "Discover something about your prospective customer",
+                    "Seek referrals"
+                ],
+                correct: 3
+            },
+            {
+                q: "Which of the following strategies allows a proactive salesperson to warm up prospective leads before executing a standard cold outreach campaign?",
+                a: [
+                    "Send electronic or traditional mail to the customer ahead of time",
+                    "Seek referrals and obtain testimonials",
+                    "Offer the customer something of value for free related to the product or service that is being sold",
+                    "All of the above could \"warm the temperature\" of a cold call"
+                ],
+                correct: 3
+            },
+            {
+                q: "How did content creator Casey Neistat famously disrupt typical marketing standards when creating the viral \"#makeitcount\" promotional video campaign for Nike?",
+                a: [
+                    "He spent the majority of his budget on celebrity endorsement",
+                    "He used an appeal to emotion device to guilt the viewer into wanting to purchase Nike products",
+                    "He spent the majority of his budget traveling the world in 10 days documenting his adventure with cheap cameras",
+                    "He used social media influencers to promote Nike to their respective audiences"
+                ],
+                correct: 2
+            },
+            {
+                q: "Which digital storytelling network and visually-driven media application does the brand @surfthegreats utilize as their primary engine for community engagement?",
+                a: ["Twitter", "SoundCloud", "Medium", "Instagram"],
+                correct: 3
+            },
+            {
+                q: "When you deduct the direct Cost of Goods Sold (COGS) from your gross top-line Revenue, what financial subtotal are you left with?",
+                a: ["Gross Profit", "Operating Profit", "Net Profit"],
+                correct: 0
+            },
+            {
+                q: "When an accountant completely deducts COGS, operational expenses (SG&A), interest, and corporate taxes from total business revenue, what is the final bottom-line amount called?",
+                a: ["Net Profit", "Operating Profit", "Gross Profit", "Cumulative loss"],
+                correct: 0
+            },
+            {
+                q: "What financial term describes the direct outlays explicitly tied to manufacturing your inventory or executing your core service delivery?",
+                a: ["Revenue", "COGS", "SG&A", "Startup costs"],
+                correct: 1
+            },
+            {
+                q: "What financial classification applies to overhead expenditures required to maintain daily corporate operations (such as office rent, executive salaries, and utilities) that aren't tied directly to production?",
+                a: ["Revenue", "COGS", "SG&A", "Startup costs"],
+                correct: 2
+            },
+            {
+                q: "How is capital defined within corporate finance and startup ecosystems?",
+                a: [
+                    "Wealth in the form of money or other liquid assets used to start a company",
+                    "Non-recurring costs associated with establishing a new business",
+                    "Capital the business may require as a contingency for unanticipated events",
+                    "Assets that are expected to be used for a long period of time"
+                ],
+                correct: 0
+            },
+            {
+                q: "How is a liquidity cushion defined on a company's balance sheet and operational budget?",
+                a: [
+                    "Wealth in the form of money or other liquid assets used to start a company",
+                    "Non-recurring costs associated with establishing a new business",
+                    "Capital the business may require as a contingency for unanticipated events",
+                    "Assets that are expected to be used for a long period of time"
+                ],
+                correct: 2
+            },
+            {
+                q: "How is the financial category Property, Plant, & Equipment (PP&E) defined?",
+                a: [
+                    "Wealth in the form of money or other liquid assets used to start a company",
+                    "Non-recurring costs associated with establishing a new business",
+                    "Capital the business may require as a contingency for unanticipated events",
+                    "Assets that are expected to be used for a long period of time"
+                ],
+                correct: 3
+            },
+            {
+                q: "How are startup costs explicitly defined in business accounting?",
+                a: [
+                    "Wealth in the form of money or other liquid assets used to start a company",
+                    "Non-recurring costs associated with establishing a new business",
+                    "Capital the business may require as a contingency for unanticipated events",
+                    "Assets that are expected to be used for a long period of time"
+                ],
+                correct: 1
+            },
+            {
+                q: "Identify the specific capital-raising framework described below:\n\nUtilizing a public online system like Indiegogo to secure early cash injections by allowing micro-backers to secure advance orders of an unreleased physical product.",
+                a: ["Bootstrapping", "Crowdsourcing", "Friends and Family", "Angel Investor", "Venture Capital"],
+                correct: 1
+            },
+            {
+                q: "Identify the specific capital-raising framework described below:\n\nSecuring early-stage capital generally ranging from $25,000 to $100,000 from an affluent private individual who finances private companies with personal funds in exchange for convertible debt or equity ownership.",
+                a: ["Bootstrapping", "Crowdsourcing", "Friends and Family", "Angel Investment", "Venture Capital"],
+                correct: 3
+            },
+            {
+                q: "Which building block of Alexander Osterwalder's Business Model Canvas captures the specific delivery networks, distribution pathways, and touchpoints through which an enterprise communicates with its intended market to deliver value?",
+                a: ["Customer Segments", "Value Propositions", "Channels", "Key Relationships"],
+                correct: 2
+            },
+            {
+                q: "When a team shifts its entire strategic product trajectory because quantitative data indicates their original MVP hypothesis failed, while keeping one foot rooted in what they've learned, they are executing a:",
+                a: ["Piecemeal analysis", "Pivot", "Problem breakdown", "Market dilution"],
+                correct: 1
+            },
+            {
+                q: "What calculation determines the Lifetime Value (LTV) to Customer Acquisition Cost (CAC) ratio baseline for long-term health metrics?",
+                a: ["Unit Economics", "Gross Margin percentage", "Burn Rate acceleration", "Asset Depreciation tracking"],
+                correct: 0
+            },
+            {
+                q: "True or False: In a business-to-business (B2B) ecosystem, the user of your product is always the economic buyer who holds structural authorization over the budget.",
+                a: ["True", "False"],
+                correct: 1
+            },
+            {
+                q: "Which specific concept outlines the optimal alignment wherein a product's features perfectly fulfill the underserved demands, pain points, and desires of an accessible target demographic?",
+                a: ["Problem-Solution Fit", "Product-Market Fit", "Minimum Viable Scale", "Channels Synchronization"],
+                correct: 1
+            },
+            {
+                q: "The speed at which a pre-revenue venture spends its seed capital reserves to cover fixed monthly overhead expenses before reaching profitability is called:",
+                a: ["Runway", "Burn Rate", "Churn Rate", "Depreciation Speed"],
+                correct: 1
+            },
+            {
+                q: "What type of customer discovery interaction is structured specifically to figure out if your proposed solution actually answers the customer problems you identified during research phases?",
+                a: ["Cold Discovery Intercept", "Problem Interview", "Solution Interview", "Pitch Iteration Profile"],
+                correct: 2
+            },
+            {
+                q: "True or False: If your startup experiences a high Churn Rate, it implies that you are retaining customers for exceptionally long periods of time.",
+                a: ["True", "False"],
+                correct: 1
+            },
+            {
+                q: "A boutique software company signs a strategic alliance with a major cloud hosting infrastructure provider to optimize server costs and receive early security patches. In the Business Model Canvas, this operational arrangement belongs to which building block?",
+                a: ["Key Activities", "Key Resources", "Key Partnerships", "Customer Relationships"],
+                correct: 2
+            },
+            {
+                q: "An enterprise evaluates all monetary expenditures incurred to keep its validation loops active—ranging from digital advertising subscriptions to software licensing and data parsing overhead. This architecture outlines the business model's:",
+                a: ["Revenue Streams", "Cost Structure", "Value Proposition mapping", "Resource Pipeline"],
+                correct: 1
+            }
+        ];
+
+        let currentIndex = 0;
+        let score = 0;
+        let userAnswers = new Array(questions.length).fill(null);
+
+        const questionEl = document.getElementById('question');
+        const optionsEl = document.getElementById('options');
+        const feedbackEl = document.getElementById('feedback');
+        const cardIndexEl = document.getElementById('card-index');
+        const scoreEl = document.getElementById('score');
+        const progressEl = document.getElementById('progress');
+        const nextBtn = document.getElementById('next-btn');
+        const prevBtn = document.getElementById('prev-btn');
+        const skippedContainer = document.getElementById('skipped-container');
+        const gameWrapper = document.getElementById('game-wrapper');
+        const resultsEl = document.getElementById('results');
+        const finalScoreEl = document.getElementById('final-score');
+        const resultsSummaryEl = document.getElementById('results-summary');
+
+        function saveProgress() {
+            localStorage.setItem('gameProgress', JSON.stringify(userAnswers));
+            localStorage.setItem('currentIndex', currentIndex.toString());
+            localStorage.setItem('score', score.toString());
+        }
+
+        function loadProgress() {
+            const saved = localStorage.getItem('gameProgress');
+            if (saved) {
+                userAnswers = JSON.parse(saved);
+            }
+        }
+
+        function loadCard() {
+            const currentQuestion = questions[currentIndex];
+            questionEl.innerText = currentQuestion.q;
+            optionsEl.innerHTML = '';
+            feedbackEl.innerText = '';
+            feedbackEl.className = 'feedback';
+            
+            cardIndexEl.innerText = `Card: ${currentIndex + 1} / ${questions.length}`;
+            progressEl.style.width = `${((currentIndex) / questions.length) * 100}%`;
+
+            prevBtn.disabled = currentIndex === 0;
+            
+            if(currentIndex === questions.length - 1) {
+                nextBtn.innerText = "Finish";
+            } else {
+                nextBtn.innerText = "Next";
+            }
+
+            currentQuestion.a.forEach((option, idx) => {
+                const button = document.createElement('button');
+                button.className = 'option-btn';
+                button.innerText = option;
+                button.onclick = () => selectOption(idx);
+                
+                if (userAnswers[currentIndex] !== null && userAnswers[currentIndex] !== "Skipped") {
+                    button.disabled = true;
+                    if (idx === currentQuestion.correct) {
+                        button.classList.add('correct');
+                    }
+                    if (idx === userAnswers[currentIndex] && idx !== currentQuestion.correct) {
+                        button.classList.add('incorrect');
+                    }
+                }
+                optionsEl.appendChild(button);
+            });
+
+            if (userAnswers[currentIndex] !== null) {
+                if (userAnswers[currentIndex] === "Skipped") {
+                    showFeedback("skipped");
+                } else {
+                    showFeedback(userAnswers[currentIndex] === currentQuestion.correct);
+                }
+            }
+            
+            updateSkippedUI();
+        }
+
+        function selectOption(index) {
+            userAnswers[currentIndex] = index;
+            const currentQuestion = questions[currentIndex];
+            const buttons = optionsEl.getElementsByClassName('option-btn');
+            
+            for(let button of buttons) {
+                button.disabled = true;
+            }
+
+            if (index === currentQuestion.correct) {
+                buttons[index].classList.add('correct');
+                score++;
+                scoreEl.innerText = `Score: ${score}`;
+                showFeedback(true);
+            } else {
+                buttons[index].classList.add('incorrect');
+                buttons[currentQuestion.correct].classList.add('correct');
+                showFeedback(false);
+            }
+            
+            updateSkippedUI();
+            saveProgress();
+        }
+
+        function updateSkippedUI() {
+            skippedContainer.innerHTML = '';
+            let skipCount = 0;
+
+            userAnswers.forEach((ans, idx) => {
+                if (ans === "Skipped") {
+                    skipCount++;
+                    const item = document.createElement('div');
+                    item.className = 'skipped-item';
+                    
+                    // Snippet calculation for side list display
+                    const snippet = questions[idx].q.substring(0, 45) + "...";
+                    item.innerText = `Card ${idx + 1}: ${snippet}`;
+                    item.onclick = () => jumpToCard(idx);
+                    skippedContainer.appendChild(item);
+                }
+            });
+
+            if (skipCount === 0) {
+                skippedContainer.innerHTML = '<div class="no-skipped">No current skipped cards.</div>';
+            }
+        }
+
+        function jumpToCard(index) {
+            currentIndex = index;
+            loadCard();
+        }
+
+        function showFeedback(status) {
+            if(status === true) {
+                feedbackEl.innerText = "Correct Assertion!";
+                feedbackEl.className = "feedback correct";
+            } else if (status === false) {
+                feedbackEl.innerText = "Incorrect Alignment";
+                feedbackEl.className = "feedback incorrect";
+            } else if (status === "skipped") {
+                feedbackEl.innerText = "Skipped / Unanswered";
+                feedbackEl.className = "feedback skipped";
+            }
+        }
+
+        function nextCard() {
+            // If advancing without answering, mark it as Skipped
+            if (userAnswers[currentIndex] === null) {
+                userAnswers[currentIndex] = "Skipped";
+            }
+
+            if (currentIndex < questions.length - 1) {
+                currentIndex++;
+                saveProgress();
+                loadCard();
+            } else {
+                showResults();
+            }
+        }
+
+        function prevCard() {
+            if (currentIndex > 0) {
+                currentIndex--;
+                loadCard();
+            }
+        }
+
+        function showResults() {
+            gameWrapper.style.display = 'none';
+            resultsEl.style.display = 'block';
+            progressEl.style.width = '100%';
+            
+            const percentage = Math.round((score / questions.length) * 100);
+            finalScoreEl.innerText = `${percentage}%`;
+            
+            let skippedCount = userAnswers.filter(ans => ans === "Skipped").length;
+            resultsSummaryEl.innerText = `Validation Metric: You successfully solved ${score} out of ${questions.length} situational matrices. (${skippedCount} were left skipped/blank).`;
+        }
+
+        function resetGame() {
+            currentIndex = 0;
+            score = 0;
+            userAnswers = new Array(questions.length).fill(null);
+            scoreEl.innerText = `Score: 0`;
+            resultsEl.style.display = 'none';
+            gameWrapper.style.display = 'flex';
+            localStorage.removeItem('gameProgress');
+            localStorage.removeItem('currentIndex');
+            localStorage.removeItem('score');
+            loadCard();
+        }
+
+        window.onload = function() {
+            localStorage.removeItem('gameProgress');
+            localStorage.removeItem('currentIndex');
+            localStorage.removeItem('score');
+            loadCard();
+        };
+    </script>
+</body>
+</html>
